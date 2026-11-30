@@ -4,32 +4,39 @@ namespace App\Http\Controllers;
 
 use App\Models\Chirp;
 use Illuminate\Http\RedirectResponse;
-use App\Notifications\ChirpLiked;
+use App\Services\LikeService;
 
 
 class LikeController extends Controller
 {
+    public function __construct(
+        private LikeService $likeService
+    ) {
+
+
+    }
+
+
+
     public function store(Chirp $chirp): RedirectResponse
     {
-        $like = $chirp->likes()->firstOrCreate([
-            'user_id' => auth()->id(),
-        ]);
-    
-        if ($like->wasRecentlyCreated && $chirp->user_id !== auth()->id()) {
-            $chirp->user->notify(
-                new ChirpLiked(auth()->user(), $chirp)
-            );
-        }
-    
+        // Executa a operação de curtir através do Service.
+    $this->likeService->like(
+        auth()->user(),
+        $chirp
+    );
+
         return back();
     }
 
     //busca a curtida do usuario e exclui
     public function destroy(Chirp $chirp): RedirectResponse
     {
-        $chirp->likes()
-            ->where('user_id', auth()->id())
-            ->delete();
+        // Executa a remoção da curtida através do Service.
+    $this->likeService->unlike(
+        auth()->user(),
+        $chirp
+    );
 
         return back();
     }
