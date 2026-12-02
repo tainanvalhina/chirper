@@ -246,6 +246,7 @@ public function test_user_can_delete_own_chirp(): void
         ->actingAs($user)
         ->delete("/chirps/{$chirp->id}");
 
+       
         //verifica se houve redirecionamento para a página inicial
     $response->assertRedirect('/');
 
@@ -256,6 +257,8 @@ $this->assertDatabaseMissing('chirps', [
 ]);
 
 }
+
+
 
 //verificar se os chirps tem todas as infos
 public function test_home_page_displays_chirp_message_and_author(): void
@@ -282,5 +285,73 @@ public function test_home_page_displays_chirp_message_and_author(): void
     //verifica se mensagem aparece no HTML retornado.
     $response->assertSee('Aprendendo testes com Laravel!');
 }
+
+
+//um usuário autenticado consegue visualizar um Chirp específico
+
+public function test_user_can_view_a_specific_chirp(): void
+{
+    // Cria o autor da publicação.
+    $author = User::factory()->create([
+        'name' => 'Maria Teste',
+    ]);
+
+    // Cria um usuário que fará a visualização.
+    $viewer = User::factory()->create();
+
+    // O autor cria um Chirp.
+    $chirp = $author->chirps()->create([
+        'message' => 'Meu Chirp individual!',
+    ]);
+
+    // O autor adiciona um comentário à publicação.
+   // Cria o comentário associado ao Chirp.
+$comment = $chirp->comments()->make([
+    'message' => 'Meu primeiro comentário!',
+]);
+
+// Associa o autor ao comentário.
+$comment->user()->associate($author);
+
+// Salva o comentário no banco.
+$comment->save();
+
+    // O usuário autenticado acessa a página individual.
+    $response = $this
+        ->actingAs($viewer)
+        ->get(route('chirps.show', $chirp));
+
+    // Verifica se a página foi carregada com sucesso.
+    $response->assertOk();
+
+    // Verifica se a mensagem do Chirp aparece.
+    $response->assertSee('Meu Chirp individual!');
+
+    // Verifica se o nome do autor aparece.
+    $response->assertSee('Maria Teste');
+
+    // Verifica se o comentário aparece.
+    $response->assertSee('Meu primeiro comentário!');
+
+}
+
+
+//testar o acesso à página de edição pelo próprio autor.
+public function test_user_can_access_edit_own_chirp(): void
+{
+    $user = User::factory()->create();
+
+    $chirp = $user->chirps()->create([
+        'message' => 'Meu Chirp para editar',
+    ]);
+
+    $response = $this
+        ->actingAs($user)
+        ->get("/chirps/{$chirp->id}/edit");
+
+    $response->assertOk();
+    $response->assertSee('Meu Chirp para editar');
+}
+
 
 }

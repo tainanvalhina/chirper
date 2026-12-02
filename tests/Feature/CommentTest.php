@@ -8,6 +8,11 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 use App\Notifications\CommentAdded;
+use App\Services\CommentService;
+use Mockery;
+
+
+
 
 class CommentTest extends TestCase
 {
@@ -267,4 +272,67 @@ public function test_commenting_on_own_chirp_does_not_create_notification(): voi
     // Verifica que nenhuma notificação foi criada.
     $this->assertDatabaseCount('notifications', 0);
 }
+
+
+public function test_controller_calls_comment_service(): void
+{
+    // Cria um usuário e um Chirp para o teste.
+    $user = User::factory()->create();
+    $chirp = Chirp::factory()->create();
+
+    // Cria um Mock do CommentService.
+    $mock = Mockery::mock(CommentService::class);
+
+    // Espera que createComment seja chamado exatamente uma vez.
+    $mock->shouldReceive('createComment')
+    ->once()
+    ->with(
+        Mockery::on(fn ($receivedUser) => $receivedUser->id === $user->id),
+        Mockery::on(fn ($receivedChirp) => $receivedChirp->id === $chirp->id),
+        'Meu comentário de teste'
+    );
+    // Substitui o CommentService real pelo Mock no Laravel.
+    $this->app->instance(CommentService::class, $mock);
+
+    // Faz a requisição como usuário autenticado.
+    $response = $this->actingAs($user)
+    ->post(route('comments.store', $chirp), [
+        'message' => 'Meu comentário de teste',
+    ]);
+
+$response->assertRedirect();
+
+}
+
+//verifica se o Service retorna uma instância de Comment com os dados corretos.
+public function test_comment_service_creates_and_returns_comment(): void
+{
+    // Arrange: prepara os dados.
+    $user = User::factory()->create();
+    $chirp = Chirp::factory()->create();
+
+    $service = app(CommentService::class);
+
+    // Act: executa o Service diretamente.
+    $comment = $service->createComment(
+        $user,
+        $chirp,
+        'Comentário criado pelo Service'
+    );
+
+    // Assert: verifica o retorno.
+    $this->assertInstanceOf(Comment::class, $comment);
+
+    // Verifica se o comentário foi salvo no banco.
+    $this->assertDatabaseHas('comments', [
+        'id' => $comment->id,
+        'user_id' => $user->id,
+        'chirp_id' => $chirp->id,
+        'message' => 'Comentário criado pelo Service',
+    ]);
+}
+
+
+
+
 }

@@ -11,6 +11,12 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\FollowController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\WelcomeController;
+
+
+
+//welcome apos a autenticacao
+Route::get('/welcome', [WelcomeController::class, 'index']);
 
 
 Route::get('/', [ChirpController::class, 'index']);
@@ -121,6 +127,8 @@ Route::get('/chirps/{chirp}', [ChirpController::class, 'show'])
     // Exibe o histórico completo de notificações
 Route::get('/notifications', [NotificationController::class, 'index'])
 ->name('notifications.index');
+
+
 
 });
 

@@ -20,7 +20,7 @@ class CommentService
             'message' => $message,
         ]);
 
-        // Associa o comentário ao usuário.
+       // Associa o comentário ao usuário.
         $comment->user()->associate($user);
 
         // Salva o comentário no banco de dados.
