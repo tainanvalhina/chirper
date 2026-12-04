@@ -89,4 +89,36 @@ public function test_another_user_cannot_delete_chirp(): void
 }
 
 
+public function test_guest_cannot_update_chirp(): void
+{
+    // Cria um usuário proprietário do Chirp.
+    $owner = User::factory()->create();
+
+    // Cria um Chirp pertencente a esse usuário.
+    $chirp = $owner->chirps()->create([
+        'message' => 'Chirp de teste',
+    ]);
+
+    // Instancia a Policy.
+    $policy = new ChirpPolicy();
+
+    // Verifica se um usuário null não pode atualizar o Chirp.
+    $this->assertFalse($policy->update(null, $chirp));
+}
+
+
+
+public function test_guest_cannot_delete_chirp(): void
+{
+    $owner = User::factory()->create();
+
+    $chirp = $owner->chirps()->create([
+        'message' => 'Chirp de teste',
+    ]);
+
+    $policy = new ChirpPolicy();
+
+    $this->assertFalse($policy->delete(null, $chirp));
+}
+
 }
