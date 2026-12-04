@@ -12,8 +12,7 @@ use App\Http\Controllers\FollowController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\WelcomeController;
-
-
+use Illuminate\Support\Facades\Gate;
 
 //welcome apos a autenticacao
 Route::get('/welcome', [WelcomeController::class, 'index']);
@@ -128,6 +127,12 @@ Route::get('/chirps/{chirp}', [ChirpController::class, 'show'])
 Route::get('/notifications', [NotificationController::class, 'index'])
 ->name('notifications.index');
 
+//rota para area administrativa
+Route::get('/admin', function () {
+    Gate::authorize('access-admin');
+
+    return 'Bem-vindo à área administrativa!';
+})->name('admin');
 
 
 });
