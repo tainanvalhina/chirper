@@ -43,4 +43,39 @@ public function test_regular_user_cannot_access_admin_area(): void
     );
 }
 
+
+//verificamos se a autorização está sendo aplicada corretamente durante a execução da rota.
+public function test_admin_can_access_admin_route(): void
+{
+    // Cria um usuário.
+    $admin = User::factory()->create();
+
+    // Define o usuário como administrador.
+    $admin->is_admin = true;
+    $admin->save();
+
+    // Acessa a rota como administrador.
+    $response = $this->actingAs($admin)->get(route('admin'));
+
+    // Verifica se o acesso foi permitido.
+    $response->assertOk();
+
+    // Verifica se a mensagem da área administrativa foi exibida.
+    $response->assertSee('Bem-vindo à área administrativa!');
+}
+
+
+
+// Usuário comum tenta acessar a área administrativa.
+public function test_regular_user_cannot_access_admin_route(): void
+{
+    // Cria um usuário comum.
+    $user = User::factory()->create();
+
+    // Tenta acessar a rota como usuário autenticado.
+    $response = $this->actingAs($user)->get(route('admin'));
+
+    // Verifica se o acesso foi proibido.
+    $response->assertForbidden();
+}
 }

@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Models\User;
 use App\Models\Chirp;
 use App\Models\Comment;
-use App\Notifications\CommentAdded;
+
+use App\Events\CommentCreated;
+
 
 class CommentService
 {
@@ -26,19 +28,12 @@ class CommentService
         // Salva o comentário no banco de dados.
         $comment->save();
 
-        // Verifica se o comentário foi feito na publicação de outra pessoa.
-        if ($chirp->user_id !== $user->id) {
+           
+        // Dispara o evento informando que um comentário foi criado.
+        CommentCreated::dispatch($comment);
 
-            // Notifica o dono da publicação.
-            $chirp->user->notify(
-                new CommentAdded(
-                    $user,
-                    $chirp,
-                    $comment
-                )
-            );
-        }
 
         return $comment;
+    
     }
 }
