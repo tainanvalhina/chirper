@@ -44,4 +44,5 @@ public function test_home_uses_cached_total_users(): void
     // Verifica se o valor armazenado no cache foi utilizado.
     $response->assertSee('99');
 }
+
 }
