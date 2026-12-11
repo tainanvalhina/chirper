@@ -18,6 +18,9 @@
             <p class="text-base-content/60 mt-2">
                 Share your thoughts with the Chirper community.
             </p>
+            <p class="text-sm text-base-content/50 mt-2">
+    <strong>{{ $totalUsers }}</strong> users in our community
+</p>
         </div>
 
         {{-- Search --}}

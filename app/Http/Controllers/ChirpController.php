@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Chirp;
 use Illuminate\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use App\Models\User;
 
 class ChirpController extends Controller
 {
@@ -14,6 +16,12 @@ class ChirpController extends Controller
         // Recupera o usuário autenticado.
         $user = auth()->user();
     
+
+        // Recupera a quantidade total de usuários, utilizando o cache por 5 minutos.
+$totalUsers = Cache::remember('total_users', 300, function () {
+    return User::count();
+});
+
         // Inicia a consulta dos Chirps.
         $query = Chirp::with('user')
             ->withCount('likes');
@@ -43,7 +51,10 @@ class ChirpController extends Controller
             ->latest()
             ->paginate(10);
     
-        return view('home', ['chirps' => $chirps]);
+            return view('home', [
+                'chirps' => $chirps,
+                'totalUsers' => $totalUsers,
+            ]);
     }
 
 
